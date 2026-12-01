@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorita - Sua Loja de Produtos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="container navegacao">
+            <a href="#" class="logo">favorita<span>.</span></a>
+
+            <nav>
+                <a href="#inicio">Início</a>
+                <a href="#produtos">Produtos</a>
+                <a href="#categorias">Categorias</a>
+            </nav>
+
+            <div class="acoes-topo">
+                <button type="button" class="botao-cliente" id="btn-abrir-cadastro" onclick="abrirModalCliente()">
+                    <span id="status-cliente">+ Cadastrar cliente</span>
+                </button>
+
+                <button type="button" class="botao-favoritos" onclick="mostrarFavoritos()">
+                    ♡ Meus favoritos
+                    <span id="contador-favoritos">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="banner" id="inicio">
+            <div class="container banner-conteudo">
+                <div>
+                    <span class="etiqueta">SUA EXPERIÊNCIA DE COMPRAS</span>
+                    <h1>Encontre seus produtos <span>favoritos.</span></h1>
+                    <p>Descubra produtos incríveis e salve aqueles que combinam com você.</p>
+                    <a href="#produtos" class="botao-principal">Explorar produtos →</a>
+                </div>
+
+                <div class="banner-ilustracao">
+                    <div class="circulo">
+                        <span>♡</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container categorias" id="categorias">
+            <div class="titulo-secao">
+                <span class="etiqueta">EXPLORE</span>
+                <h2>Compre por categoria</h2>
+                <p>Encontre exatamente o que você procura.</p>
+            </div>
+
+            <div class="lista-categorias">
+                <button class="categoria ativa" data-categoria="todas">Todas</button>
+                <button class="categoria" data-categoria="eletrônicos">Eletrônicos</button>
+                <button class="categoria" data-categoria="joias">Joias</button>
+                <button class="categoria" data-categoria="roupas masculinas">Roupas masculinas</button>
+                <button class="categoria" data-categoria="roupas femininas">Roupas femininas</button>
+            </div>
+        </section>
+
+        <section class="container produtos" id="produtos">
+            <div class="cabecalho-produtos">
+                <div>
+                    <span class="etiqueta">NOSSA SELEÇÃO</span>
+                    <h2 id="titulo-produtos">Todos os produtos</h2>
+                </div>
+
+                <div class="campo-busca">
+                    <span>⌕</span>
+                    <input type="text" id="busca" placeholder="Buscar produtos...">
+                </div>
+            </div>
+
+            <div id="lista-produtos" class="grade-produtos">
+                <p class="mensagem-carregamento">Carregando produtos...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container rodape">
+            <a href="#" class="logo">favorita<span>.</span></a>
+            <p>Encontre, descubra e favorite seus produtos preferidos.</p>
+            <span>© 2026 Favorita. Todos os direitos reservados.</span>
+        </div>
+    </footer>
+
+    <!-- Modal de Cadastro de Cliente -->
+    <div id="modal-cliente" class="modal-backdrop oculto" aria-hidden="true">
+        <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cliente">
+            <div class="modal-cabecalho">
+                <h2 id="titulo-modal-cliente">Cadastro de Cliente</h2>
+                <button type="button" class="modal-fechar" onclick="fecharModalCliente()" aria-label="Fechar">✕</button>
+            </div>
+
+            <form id="form-cliente" onsubmit="cadastrarCliente(event)">
+                <div class="campo-form">
+                    <label for="cliente-nome">Nome completo</label>
+                    <input type="text" id="cliente-nome" name="name" placeholder="Ex.: Maria Silva" required minlength="2">
+                </div>
+
+                <div class="campo-form">
+                    <label for="cliente-email">E-mail</label>
+                    <input type="email" id="cliente-email" name="email" placeholder="Ex.: maria@email.com" required>
+                </div>
+
+                <div class="campo-form">
+                    <label for="cliente-senha">Senha</label>
+                    <input type="password" id="cliente-senha" name="password" placeholder="Mínimo 6 caracteres" required minlength="6">
+                </div>
+
+                <p id="mensagem-cliente" class="mensagem-form" role="status"></p>
+
+                <div class="modal-acoes">
+                    <button type="button" class="botao-secundario" onclick="fecharModalCliente()">Cancelar</button>
+                    <button type="submit" class="botao-principal" id="btn-salvar-cliente">Cadastrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
