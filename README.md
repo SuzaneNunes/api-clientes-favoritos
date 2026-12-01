@@ -1,54 +1,51 @@
 Markdown
 # API de Cadastro de Clientes e Gerenciamento de Produtos Favoritos
 
-API REST desenvolvida com **Cloudflare Workers**, **Hono** e **Cloudflare D1** para cadastro de clientes, consulta de produtos via **Fake Store API** e gerenciamento de produtos favoritos por cliente, acompanhada de interface web em HTML, CSS e JavaScript.
+Aplicação completa composta por uma API REST em **Cloudflare Workers** (**Hono** + **Cloudflare D1**) integrada à **Fake Store API**, acompanhada de interface web em HTML, CSS e JavaScript.
 
-## Link da API Publicada
+- **API Publicada (Base URL):** `https://api-clientes-favoritos.suzane-nunes.workers.dev`
 
-- **Base URL:** `https://api-clientes-favoritos.suzane-nunes.workers.dev`
+---
 
-## Tecnologias Utilizadas
+## Configuração e Execução
 
-- Cloudflare Workers & Wrangler
-- Hono (roteamento e middleware CORS)
-- Cloudflare D1 (banco de dados SQLite serverless)
-- Web Crypto API (`PBKDF2` + `SHA-256` para hash de senhas)
-- Fake Store API (`https://fakestoreapi.com`)
-- HTML5, CSS3 e JavaScript (Frontend)
+### Pré-requisitos
+- Node.js instalado
+- Conta na Cloudflare e CLI Wrangler (`npx wrangler`)
 
-## Estrutura do Projeto
-
-- `src/index.js` — Rotas da API, integração com D1 e Fake Store API
-- `src/utils.js` — Validação de dados do cliente e geração de hash de senha
-- `frontend/` — Interface web da loja (`index.html`, `style.css`, `script.js`)
-- `wrangler.toml` — Configuração do Worker e binding do banco D1 (`DB`)
-
-## Como Executar Localmente
-
-1. Instale as dependências:
+### Passos para rodar localmente
+1. Clone o repositório e acesse a pasta do projeto.
+2. Instale as dependências:
    ```bash
    npm install
-Inicie o servidor local do Worker:
+Configure o banco de dados Cloudflare D1 e o binding DB no arquivo wrangler.toml, aplicando o schema SQL necessário no banco.
+
+Inicie o servidor local:
 
 Bash
 npx wrangler dev
-Para publicar no Cloudflare Workers:
+Para publicar na Cloudflare:
 
 Bash
 npx wrangler deploy
 Documentação dos Endpoints
-Rota Inicial
-GET / — Verifica se a API está ativa.
+URL Base: https://api-clientes-favoritos.suzane-nunes.workers.dev
+
+1. Status da API
+GET /
+Verifica se a API está online.
 
 Resposta 200 OK:
 
 JSON
-{ "mensagem": "API de Clientes e Favoritos funcionando!" }
-Clientes
-1. Cadastrar cliente
+{
+  "mensagem": "API de Clientes e Favoritos funcionando!"
+}
+2. Clientes
 POST /clients
+Cadastra um novo cliente.
 
-Corpo da requisição (application/json):
+Body (application/json):
 
 JSON
 {
@@ -56,36 +53,24 @@ JSON
   "email": "maria@email.com",
   "password": "senhaSegura123"
 }
-Regras: name (mín. 2 caracteres), email (válido e único), password (mín. 6 caracteres).
+Validações: name (mínimo 2 caracteres), email (formato válido e único) e password (mínimo 6 caracteres, armazenada com hash via Web Crypto API).
 
-Respostas:
+Respostas: 201 Created | 400 Bad Request | 409 Conflict
 
-201 Created: retorna { "id": 1, "name": "Maria Silva", "email": "maria@email.com", "created_at": "..." }
-
-400 Bad Request: JSON inválido ou falha na validação dos campos
-
-409 Conflict: e-mail já cadastrado
-
-2. Listar todos os clientes
 GET /clients
+Lista todos os clientes cadastrados.
 
-Resposta 200 OK: lista de clientes cadastrados (sem expor o hash da senha).
+Respostas: 200 OK
 
-3. Consultar cliente por ID
 GET /clients/:id
+Busca os dados de um cliente pelo ID.
 
-Respostas:
+Respostas: 200 OK | 400 Bad Request | 404 Not Found
 
-200 OK: dados do cliente
-
-400 Bad Request: ID inválido
-
-404 Not Found: cliente não encontrado
-
-4. Atualizar cliente
 PUT /clients/:id
+Atualiza os dados de um cliente existente (password é opcional).
 
-Corpo da requisição (application/json):
+Body (application/json):
 
 JSON
 {
@@ -93,71 +78,47 @@ JSON
   "email": "maria@email.com",
   "password": "novaSenha123"
 }
-(O campo password é opcional na atualização.)
+Respostas: 200 OK | 400 Bad Request | 404 Not Found | 409 Conflict
 
-Respostas: 200 OK, 400 Bad Request, 404 Not Found, 409 Conflict
-
-5. Excluir cliente
 DELETE /clients/:id
+Remove um cliente pelo ID.
 
-Respostas:
+Respostas: 200 OK | 400 Bad Request | 404 Not Found
 
-200 OK: { "mensagem": "Cliente excluído com sucesso." }
-
-400 Bad Request / 404 Not Found
-
-Produtos (Fake Store API)
-1. Listar produtos
+3. Produtos (Fake Store API)
 GET /products
+Lista os produtos disponíveis na Fake Store API.
 
-Respostas: 200 OK (lista de produtos da Fake Store API) ou 502 Bad Gateway (falha na API externa).
+Respostas: 200 OK | 502 Bad Gateway
 
-2. Listar categorias
 GET /categories
+Lista as categorias de produtos disponíveis.
 
-Respostas: 200 OK (lista de categorias) ou 502 Bad Gateway.
+Respostas: 200 OK | 502 Bad Gateway
 
-3. Consultar produto por ID
 GET /products/:id
+Consulta os detalhes de um produto específico pelo ID.
 
-Respostas: 200 OK, 400 Bad Request, 404 Not Found, 502 Bad Gateway.
+Respostas: 200 OK | 400 Bad Request | 404 Not Found | 502 Bad Gateway
 
-Produtos Favoritos do Cliente
-1. Adicionar produto aos favoritos
+4. Favoritos do Cliente
 POST /clients/:id/favorites
+Adiciona um produto aos favoritos de um cliente.
 
-Corpo da requisição (application/json):
+Body (application/json):
 
 JSON
 {
   "product_id": 1
 }
-Respostas:
+Respostas: 201 Created | 400 Bad Request | 404 Not Found | 409 Conflict | 502 Bad Gateway
 
-201 Created: registro do favorito criado
-
-400 Bad Request: ID inválido ou product_id ausente/inválido
-
-404 Not Found: cliente ou produto não encontrado
-
-409 Conflict: produto já está nos favoritos deste cliente
-
-502 Bad Gateway: falha ao consultar a Fake Store API
-
-2. Listar favoritos de um cliente
 GET /clients/:id/favorites
+Lista todos os produtos favoritos de um cliente junto com os dados do produto.
 
-Respostas:
+Respostas: 200 OK | 400 Bad Request | 404 Not Found
 
-200 OK: lista dos favoritos do cliente, cada item contendo id, client_id, product_id, created_at e o objeto product com os dados da Fake Store API.
-
-400 Bad Request / 404 Not Found
-
-3. Remover produto dos favoritos
 DELETE /clients/:id/favorites/:productId
+Remove um produto da lista de favoritos do cliente.
 
-Respostas:
-
-200 OK: { "mensagem": "Favorito removido com sucesso." }
-
-400 Bad Request / 404 Not Found
+Respostas: 200 OK | 400 Bad Request | 404 Not Found
