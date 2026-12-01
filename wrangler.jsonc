@@ -1,0 +1,12 @@
+{
+  "name": "api-clientes-favoritos",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "clientes-favoritos-db",
+      "database_id": "b013ccc3-1339-4418-9cbc-3eb65f0a7c85"
+    }
+  ]
+}
